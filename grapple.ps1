@@ -6,6 +6,7 @@ $GrappleDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ManifestsDir = Join-Path $GrappleDir "manifests"
 $AppsDir = Join-Path $GrappleDir "apps"
 $BinDir = Join-Path $GrappleDir "bin"
+$RemoteManifestsBaseUrl = "https://raw.githubusercontent.com/ahoj416-cell/grapple/main/manifests"
 
 # Ensure directories exist
 if (-not (Test-Path $ManifestsDir)) { New-Item -Path $ManifestsDir -ItemType Directory | Out-Null }
@@ -25,32 +26,39 @@ function Write-GrappleMessage {
     }
 }
 
-function Get-ManifestPath {
-    param (
-        [string]$PackageName
-    )
-    $ManifestFile = "$PackageName.json"
-    $ManifestPath = Join-Path $ManifestsDir $ManifestFile
-    
-    if (-not (Test-Path $ManifestPath)) {
-        Write-GrappleMessage "Manifest for '$PackageName' not found at '$ManifestPath'." "Error"
-        return $null
-    }
-    return $ManifestPath
-}
-
 function Get-PackageManifest {
     param (
         [string]$PackageName
     )
-    $ManifestPath = Get-ManifestPath -PackageName $PackageName
-    if ($null -eq $ManifestPath) { return $null }
+    $ManifestFile = "$PackageName.json"
+    $LocalPath = Join-Path $ManifestsDir $ManifestFile
+    
+    # 1. Try local manifest
+    if (Test-Path $LocalPath) {
+        Write-GrappleMessage "Using local manifest for '$PackageName'."
+        try {
+            return Get-Content $LocalPath | ConvertFrom-Json
+        }
+        catch {
+            Write-GrappleMessage "Failed to parse local manifest: $($_.Exception.Message)" "Error"
+            return $null
+        }
+    }
 
+    # 2. Try remote manifest
+    $RemoteUrl = "$RemoteManifestsBaseUrl/$ManifestFile"
+    Write-GrappleMessage "Local manifest not found. Trying to fetch from $RemoteUrl..."
     try {
-        Get-Content $ManifestPath | ConvertFrom-Json
+        $response = Invoke-WebRequest -Uri $RemoteUrl -UseBasicParsing -ErrorAction Stop
+        $manifest = $response.Content | ConvertFrom-Json
+        
+        # Save remote manifest locally for future use
+        $response.Content | Set-Content -Path $LocalPath
+        Write-GrappleMessage "Manifest downloaded and cached locally." "Success"
+        return $manifest
     }
     catch {
-        Write-GrappleMessage "Failed to parse manifest for '$PackageName': $($_.Exception.Message)" "Error"
+        Write-GrappleMessage "Failed to find or download manifest for '$PackageName'." "Error"
         return $null
     }
 }
