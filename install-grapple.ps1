@@ -32,9 +32,10 @@ if (-not (Test-Path $BinPath)) {
 }
 
 # Add grapple.cmd shim to bin directory
+$GrappleScriptPath = Join-Path $InstallPath "grapple.ps1"
 $GrappleCmdContent = @"
 @echo off
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& ""$(Join-Path $InstallPath 'grapple.ps1')"" %*""
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& '$GrappleScriptPath' %*"
 "@
 $GrappleCmdPath = Join-Path $BinPath "grapple.cmd"
 Write-Host "Creating grapple.cmd shim at $GrappleCmdPath"
