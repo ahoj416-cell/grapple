@@ -162,7 +162,38 @@ function Invoke-GrappleUninstall {
     param (
         [string]$PackageName
     )
-    Write-GrappleMessage "Uninstalling '$PackageName' is not yet implemented." "Warning"
+    Write-GrappleMessage "Attempting to uninstall '$PackageName'..."
+
+    $manifest = Get-PackageManifest -PackageName $PackageName
+    if ($null -eq $manifest) {
+        Write-GrappleMessage "Cannot uninstall '$PackageName' because manifest was not found." "Error"
+        return
+    }
+
+    # 1. Remove Shim
+    $ShimPath = Join-Path $BinDir "$($PackageName).cmd"
+    if (Test-Path $ShimPath) {
+        Write-GrappleMessage "Removing shim: $ShimPath"
+        Remove-Item $ShimPath -Force
+    }
+
+    # 2. Remove App Directory
+    $PackageInstallPath = Join-Path $AppsDir $manifest.InstallPath
+    if (Test-Path $PackageInstallPath) {
+        Write-GrappleMessage "Removing application files from: $PackageInstallPath"
+        Remove-Item $PackageInstallPath -Recurse -Force
+    } else {
+        Write-GrappleMessage "Application directory not found at $PackageInstallPath. It might have been already removed." "Warning"
+    }
+
+    # 3. Remove Local Manifest
+    $LocalManifestPath = Join-Path $ManifestsDir "$PackageName.json"
+    if (Test-Path $LocalManifestPath) {
+        Write-GrappleMessage "Removing local manifest: $LocalManifestPath"
+        Remove-Item $LocalManifestPath -Force
+    }
+
+    Write-GrappleMessage "'$PackageName' has been uninstalled successfully!" "Success"
 }
 
 function Invoke-GrappleSearch {
