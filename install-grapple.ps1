@@ -1,7 +1,7 @@
 # install-grapple.ps1
 # This script installs Grapple, a Scoop-like package manager for Windows.
 
-$GrappleRepoUrl = "https://github.com/your-username/grapple" # Placeholder for your GitHub repo
+$GrappleRepoUrl = "https://github.com/ahoj416-cell/grapple" # Your GitHub repo
 $InstallPath = "$env:ProgramFiles\Grapple" # Or "$env:USERPROFILE\Grapple" for user-specific install
 
 Write-Host "Starting Grapple installation..."
