@@ -1,0 +1,8 @@
+{
+    "Name": "hello-world",
+    "Version": "1.0.0",
+    "Description": "Jednoduchá testovací aplikace pro Grapple.",
+    "DownloadUrl": "https://github.com/ahoj416-cell/grapple/archive/refs/heads/main.zip",
+    "InstallPath": "hello-world",
+    "Executable": "README.md"
+}
