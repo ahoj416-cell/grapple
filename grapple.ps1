@@ -97,7 +97,7 @@ function Invoke-GrappleInstall {
         Write-GrappleMessage "Download complete."
     }
     catch {
-        Write-GrappleMessage "Failed to download package from $DownloadUrl: $($_.Exception.Message)" "Error"
+        Write-GrappleMessage "Failed to download package from ${DownloadUrl}: $($_.Exception.Message)" "Error"
         Remove-Item $TempDownloadPath -ErrorAction SilentlyContinue
         return
     }
