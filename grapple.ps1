@@ -169,8 +169,14 @@ function Invoke-GrappleUpdate {
 }
 
 # --- Argument Parsing ---
+if ($args.Count -eq 0) {
+    Write-GrappleMessage "Usage: grapple <command> [package]" "Info"
+    Write-Host "Available commands: install, uninstall, search, update"
+    exit 0
+}
+
 $command = $args[0]
-$package = $args[1]
+$package = if ($args.Count -gt 1) { $args[1] } else { $null }
 
 switch ($command) {
     "install" {

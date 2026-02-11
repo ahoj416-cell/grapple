@@ -33,13 +33,10 @@ if (-not (Test-Path $BinPath)) {
 
 # Add grapple.cmd shim to bin directory
 $GrappleScriptPath = Join-Path $InstallPath "grapple.ps1"
-$GrappleCmdContent = @"
-@echo off
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& '$GrappleScriptPath' %*"
-"@
+$GrappleCmdContent = "@echo off`npowershell.exe -NoProfile -ExecutionPolicy Bypass -Command ""& '$GrappleScriptPath' %*"""
 $GrappleCmdPath = Join-Path $BinPath "grapple.cmd"
 Write-Host "Creating grapple.cmd shim at $GrappleCmdPath"
-Set-Content -Path $GrappleCmdPath -Value $GrappleCmdContent
+Set-Content -Path $GrappleCmdPath -Value $GrappleCmdContent -NoNewline
 
 # Add Grapple's bin directory to the user's PATH
 $CurrentPath = [Environment]::GetEnvironmentVariable("Path", "User")
