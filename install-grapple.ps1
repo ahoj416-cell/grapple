@@ -2,7 +2,8 @@
 # This script installs Grapple, a Scoop-like package manager for Windows.
 
 $GrappleRepoUrl = "https://github.com/ahoj416-cell/grapple" # Your GitHub repo
-$InstallPath = "$env:ProgramFiles\Grapple" # Or "$env:USERPROFILE\Grapple" for user-specific install
+$InstallPath = "$env:USERPROFILE\Grapple" # User-specific install path
+$GrappleScriptUrl = "$GrappleRepoUrl/raw/main/grapple.ps1"
 
 Write-Host "Starting Grapple installation..."
 
@@ -13,17 +14,15 @@ if (-not (Test-Path $InstallPath)) {
 }
 
 # --- Download Grapple files ---
-# For a real implementation, you would clone the repo or download specific files.
-# For now, we'll assume the user downloads the zip and extracts it,
-# or we would use Invoke-WebRequest to get the raw files.
-# For simplicity in this initial setup, we're assuming this script is run within the
-# grappledirectory already containing grapple.ps1, grapple.cmd etc.,
-# and we're just setting up PATH and basic structure.
-# A more robust script would download these from GitHub.
-
-# Example of downloading a single file (adjust for full repo):
-# Write-Host "Downloading grapple.ps1..."
-# Invoke-WebRequest -Uri "$GrappleRepoUrl/raw/main/grapple.ps1" -OutFile "$InstallPath\grapple.ps1"
+Write-Host "Downloading grapple.ps1 from $GrappleScriptUrl..."
+try {
+    Invoke-WebRequest -Uri $GrappleScriptUrl -OutFile (Join-Path $InstallPath "grapple.ps1") -UseBasicParsing
+    Write-Host "grapple.ps1 downloaded successfully."
+}
+catch {
+    Write-Host "Error downloading grapple.ps1: $($_.Exception.Message)" -ForegroundColor Red
+    exit 1
+}
 
 # --- Setup bin directory and PATH ---
 $BinPath = Join-Path $InstallPath "bin"
@@ -35,7 +34,7 @@ if (-not (Test-Path $BinPath)) {
 # Add grapple.cmd shim to bin directory
 $GrappleCmdContent = @"
 @echo off
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& ""$InstallPath\grapple.ps1"" %*""
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& ""$(Join-Path $InstallPath 'grapple.ps1')"" %*""
 "@
 $GrappleCmdPath = Join-Path $BinPath "grapple.cmd"
 Write-Host "Creating grapple.cmd shim at $GrappleCmdPath"
@@ -51,22 +50,8 @@ if ($CurrentPath -notlike "*$BinPath*") {
     Write-Host "$BinPath is already in user's PATH."
 }
 
-# --- Create manifests and apps directories (if not handled by repo download) ---
-$ManifestsPath = Join-Path $InstallPath "manifests"
-if (-not (Test-Path $ManifestsPath)) {
-    Write-Host "Creating manifests directory: $ManifestsPath"
-    New-Item -Path $ManifestsPath -ItemType Directory | Out-Null
-}
-
-$AppsPath = Join-Path $InstallPath "apps"
-if (-not (Test-Path $AppsPath)) {
-    Write-Host "Creating apps directory: $AppsPath"
-    New-Item -Path $AppsPath -ItemType Directory | Out-Null
-}
-
 Write-Host "`nGrapple installation complete!"
 Write-Host "To start using Grapple, please restart your terminal and try:"
 Write-Host "  grapple install <package>"
 Write-Host "For example: grapple install example-app"
-Write-Host "Remember to put your grapple.ps1 in '$InstallPath' and your manifest files in '$ManifestsPath'."
-Write-Host "Also, ensure the main grapple.ps1 script is present in '$InstallPath'."
+Write-Host "Your grapple.ps1 is installed in '$InstallPath'."

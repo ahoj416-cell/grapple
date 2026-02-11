@@ -1,0 +1,12 @@
+# Ignore directories created during Grapple's operation
+/apps/
+/bin/
+
+# Ignore PowerShell module generated files (if Grapple were a module)
+*.psd1
+*.psm1
+
+# Ignore other common build/temp files
+*.zip
+*.tmp
+*.log
